@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>介護費用・老後資金 試算シート | 読者特典</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: #fffdf8;
+      color: #333;
+      min-height: 100vh;
+    }
+    .header {
+      background: #4a8c6f;
+      color: #fff;
+      padding: 1.2em 1.5em;
+      text-align: center;
+    }
+    .header h1 { font-size: 1.1em; font-weight: bold; }
+    .header-sub { font-size: 0.8em; opacity: 0.85; margin-top: 0.3em; }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.2em 1em 4em;
+    }
+    .section {
+      background: #fff;
+      border: 1.5px solid #d8e8e0;
+      border-radius: 10px;
+      margin-bottom: 1.5em;
+      overflow: hidden;
+    }
+    .section-title {
+      background: #4a8c6f;
+      color: #fff;
+      font-size: 1em;
+      font-weight: bold;
+      padding: 0.7em 1.2em;
+    }
+    .section-body {
+      padding: 1.2em 1.2em 0.8em;
+    }
+    .field {
+      margin-bottom: 1.1em;
+    }
+    .field label {
+      display: block;
+      font-size: 0.88em;
+      color: #555;
+      margin-bottom: 0.35em;
+      font-weight: bold;
+    }
+    .field-hint {
+      font-size: 0.78em;
+      color: #999;
+      font-weight: normal;
+      margin-left: 0.3em;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+    }
+    .input-wrap input {
+      flex: 1;
+      padding: 0.65em 0.9em;
+      border: 1.5px solid #d8e8e0;
+      border-radius: 7px;
+      font-size: 1.05em;
+      color: #333;
+      background: #fff;
+      outline: none;
+      -webkit-appearance: none;
+      min-height: 44px;
+      text-align: right;
+    }
+    .input-wrap input:focus {
+      border-color: #4a8c6f;
+    }
+    .input-unit {
+      font-size: 0.9em;
+      color: #666;
+      white-space: nowrap;
+    }
+    .result-box {
+      background: #f0f7f4;
+      border: 2px solid #4a8c6f;
+      border-radius: 8px;
+      padding: 1em 1.2em;
+      margin: 0.5em 0 1em;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35em 0;
+      border-bottom: 1px solid #d8e8e0;
+      font-size: 0.92em;
+    }
+    .result-row:last-child { border-bottom: none; }
+    .result-label { color: #555; }
+    .result-value {
+      font-weight: bold;
+      color: #2d5c3f;
+      font-size: 1.05em;
+    }
+    .result-total {
+      background: #4a8c6f;
+      border-radius: 6px;
+      padding: 0.7em 1em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5em;
+    }
+    .result-total-label { color: #fff; font-weight: bold; font-size: 0.95em; }
+    .result-total-value { color: #fff; font-size: 1.3em; font-weight: bold; }
+    .result-shortage {
+      background: #c4785a;
+      border-radius: 6px;
+      padding: 0.7em 1em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5em;
+    }
+    .result-shortage-label { color: #fff; font-weight: bold; font-size: 0.95em; }
+    .result-shortage-value { color: #fff; font-size: 1.3em; font-weight: bold; }
+    .result-ok {
+      background: #5ba88f;
+      border-radius: 6px;
+      padding: 0.7em 1em;
+      text-align: center;
+      margin-top: 0.5em;
+      color: #fff;
+      font-weight: bold;
+    }
+    .divider {
+      border: none;
+      border-top: 1px dashed #d8e8e0;
+      margin: 1em 0;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.7em;
+      margin: 0.5em 0 1em;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.8em 0.5em;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88em;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      min-height: 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-green { background: #4a8c6f; color: #fff; }
+    .btn-reset { background: #fff; color: #c4785a; border: 1.5px solid #c4785a; }
+    .copy-feedback {
+      display: none;
+      text-align: center;
+      color: #4a8c6f;
+      font-size: 0.85em;
+      font-weight: bold;
+      padding: 0.4em;
+    }
+    .notice {
+      background: #fff8f4;
+      border: 1px solid #e8d0c0;
+      border-radius: 8px;
+      padding: 1em 1.2em;
+      margin-top: 1.5em;
+      font-size: 0.8em;
+      color: #666;
+      line-height: 1.8;
+    }
+    .notice-title { color: #c4785a; font-weight: bold; margin-bottom: 0.3em; }
+    .nav-links {
+      display: flex;
+      gap: 1em;
+      margin-top: 2em;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      color: #4a8c6f;
+      font-size: 0.85em;
+      text-decoration: none;
+      padding: 0.5em 0.8em;
+      border: 1px solid #4a8c6f;
+      border-radius: 6px;
+    }
+    .section-note {
+      font-size: 0.78em;
+      color: #999;
+      line-height: 1.7;
+      margin-bottom: 0.8em;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 介護費用・老後資金 試算シート</h1>
+  <p class="header-sub">入力内容は自動で保存されます</p>
+</div>
+
+<div class="container">
+
+  <!-- ===== 試算①：介護費用 ===== -->
+  <div class="section">
+    <div class="section-title">試算① 親の介護費用</div>
+    <div class="section-body">
+      <p class="section-note">月額費用 × 期間 ＋ 一時費用で概算を計算します。数字は目安として入力してください。</p>
+
+      <div class="field">
+        <label>月額介護費用の目安 <span class="field-hint">在宅：3〜10万／特養：6〜15万／有料：15〜30万</span></label>
+        <div class="input-wrap">
+          <input type="number" id="monthly" min="0" max="100" placeholder="6.5" oninput="calcKaigo(); save()">
+          <span class="input-unit">万円 / 月</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>介護期間の見込み <span class="field-hint">平均54ヶ月（約4.5年）</span></label>
+        <div class="input-wrap">
+          <input type="number" id="months" min="0" max="240" placeholder="54" oninput="calcKaigo(); save()">
+          <span class="input-unit">ヶ月</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>一時費用（住宅改修・福祉用具など）<span class="field-hint">平均74万円</span></label>
+        <div class="input-wrap">
+          <input type="number" id="lumpsum" min="0" max="1000" placeholder="74" oninput="calcKaigo(); save()">
+          <span class="input-unit">万円</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>親が負担できる見込み額 <span class="field-hint">親の年金・貯蓄から</span></label>
+        <div class="input-wrap">
+          <input type="number" id="parentPay" min="0" max="5000" placeholder="0" oninput="calcKaigo(); save()">
+          <span class="input-unit">万円</span>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-row">
+          <span class="result-label">月額費用 合計</span>
+          <span class="result-value" id="r-monthly-total">— 万円</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">＋ 一時費用</span>
+          <span class="result-value" id="r-lumpsum">— 万円</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">− 親の負担分</span>
+          <span class="result-value" id="r-parent">— 万円</span>
+        </div>
+      </div>
+      <div class="result-total">
+        <span class="result-total-label">介護費用 概算合計</span>
+        <span class="result-total-value" id="r-kaigo-total">—</span>
+      </div>
+      <div id="r-kaigo-shortage-wrap" style="display:none;">
+        <div class="result-shortage" id="r-kaigo-shortage-box">
+          <span class="result-shortage-label">自己負担の目安</span>
+          <span class="result-shortage-value" id="r-kaigo-shortage">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 試算②：老後資金 ===== -->
+  <div class="section">
+    <div class="section-title">試算② 自分の老後資金</div>
+    <div class="section-body">
+      <p class="section-note">65歳以降の生活費不足・介護費・医療費を合計し、すでにある資産との差額（不足額）を計算します。</p>
+
+      <div class="field">
+        <label>年金の月額見込み <span class="field-hint">ねんきん定期便で確認</span></label>
+        <div class="input-wrap">
+          <input type="number" id="pension" min="0" max="50" placeholder="15" oninput="calcRogo(); save()">
+          <span class="input-unit">万円 / 月</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>老後の月々の生活費 <span class="field-hint">総務省統計：夫婦約26万、単身約16万</span></label>
+        <div class="input-wrap">
+          <input type="number" id="living" min="0" max="100" placeholder="20" oninput="calcRogo(); save()">
+          <span class="input-unit">万円 / 月</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>老後の期間 <span class="field-hint">65歳〜平均寿命まで。女性87歳なら22年</span></label>
+        <div class="input-wrap">
+          <input type="number" id="rogoYears" min="1" max="50" placeholder="25" oninput="calcRogo(); save()">
+          <span class="input-unit">年</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field">
+        <label>自分の介護費用の見込み <span class="field-hint">平均350万円（1人分）</span></label>
+        <div class="input-wrap">
+          <input type="number" id="selfKaigo" min="0" max="5000" placeholder="350" oninput="calcRogo(); save()">
+          <span class="input-unit">万円</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>医療費・その他 <span class="field-hint">目安300万円</span></label>
+        <div class="input-wrap">
+          <input type="number" id="medical" min="0" max="5000" placeholder="300" oninput="calcRogo(); save()">
+          <span class="input-unit">万円</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field">
+        <label>現在の貯蓄・投資残高</label>
+        <div class="input-wrap">
+          <input type="number" id="savings" min="0" max="99999" placeholder="0" oninput="calcRogo(); save()">
+          <span class="input-unit">万円</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>退職金の見込み <span class="field-hint">不明な場合は0</span></label>
+        <div class="input-wrap">
+          <input type="number" id="retirement" min="0" max="9999" placeholder="0" oninput="calcRogo(); save()">
+          <span class="input-unit">万円</span>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-row">
+          <span class="result-label">生活費の不足分</span>
+          <span class="result-value" id="r-living-shortage">— 万円</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">＋ 自分の介護費用</span>
+          <span class="result-value" id="r-self-kaigo">— 万円</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">＋ 医療費・その他</span>
+          <span class="result-value" id="r-medical">— 万円</span>
+        </div>
+      </div>
+      <div class="result-total">
+        <span class="result-total-label">老後に必要な総額</span>
+        <span class="result-total-value" id="r-rogo-total">—</span>
+      </div>
+
+      <div style="margin-top:0.8em;" class="result-box">
+        <div class="result-row">
+          <span class="result-label">必要総額</span>
+          <span class="result-value" id="r-need">— 万円</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">− 現在の貯蓄</span>
+          <span class="result-value" id="r-savings-disp">— 万円</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">− 退職金見込み</span>
+          <span class="result-value" id="r-retirement-disp">— 万円</span>
+        </div>
+      </div>
+      <div id="r-shortage-wrap"></div>
+
+    </div>
+  </div>
+
+  <!-- コピーボタン -->
+  <div class="btn-row">
+    <button class="btn btn-green" onclick="copyResults()">試算結果をコピー</button>
+    <button class="btn btn-reset" onclick="resetAll()">入力をリセット</button>
+  </div>
+  <div class="copy-feedback" id="copyFeedback">✅ コピーしました！</div>
+
+  <div class="notice">
+    <div class="notice-title">⚠️ ご注意</div>
+    ・入力内容はこのブラウザ（端末）にのみ保存されます。別端末では引き継ぎできません。<br>
+    ・ブラウザのキャッシュ削除でデータが消えます。重要な数字はメモを取ってください。<br>
+    ・本シートは概算ツールです。正確な試算はFP（ファイナンシャルプランナー）にご相談ください。<br>
+    ・投資は元本を保証するものではありません。
+  </div>
+
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">← トップへ</a>
+    <a class="nav-link" href="checklist.html">チェックリストへ →</a>
+  </div>
+
+</div>
+
+<script>
+  var results = {};
+
+  function calcKaigo() {
+    var monthly = parseFloat(document.getElementById('monthly').value) || 0;
+    var months  = parseFloat(document.getElementById('months').value)  || 0;
+    var lump    = parseFloat(document.getElementById('lumpsum').value)  || 0;
+    var parent  = parseFloat(document.getElementById('parentPay').value)|| 0;
+
+    var monthlyTotal = monthly * months;
+    var grandTotal   = monthlyTotal + lump;
+    var shortage     = Math.max(grandTotal - parent, 0);
+
+    document.getElementById('r-monthly-total').textContent = fmt(monthlyTotal) + ' 万円';
+    document.getElementById('r-lumpsum').textContent       = fmt(lump) + ' 万円';
+    document.getElementById('r-parent').textContent        = fmt(parent) + ' 万円';
+    document.getElementById('r-kaigo-total').textContent   = fmt(grandTotal) + ' 万円';
+
+    var wrap = document.getElementById('r-kaigo-shortage-wrap');
+    if (parent > 0) {
+      wrap.style.display = '';
+      document.getElementById('r-kaigo-shortage').textContent = fmt(shortage) + ' 万円';
+    } else {
+      wrap.style.display = 'none';
+    }
+
+    results.kaigo = {
+      monthlyTotal: monthlyTotal,
+      lump: lump,
+      parent: parent,
+      grandTotal: grandTotal,
+      shortage: shortage
+    };
+  }
+
+  function calcRogo() {
+    var pension    = parseFloat(document.getElementById('pension').value)    || 0;
+    var living     = parseFloat(document.getElementById('living').value)     || 0;
+    var years      = parseFloat(document.getElementById('rogoYears').value)  || 0;
+    var selfKaigo  = parseFloat(document.getElementById('selfKaigo').value)  || 0;
+    var medical    = parseFloat(document.getElementById('medical').value)    || 0;
+    var savings    = parseFloat(document.getElementById('savings').value)    || 0;
+    var retirement = parseFloat(document.getElementById('retirement').value) || 0;
+
+    var livingShortage = Math.max((living - pension) * 12 * years, 0);
+    var rogoTotal = livingShortage + selfKaigo + medical;
+    var shortage  = rogoTotal - savings - retirement;
+
+    document.getElementById('r-living-shortage').textContent  = fmt(livingShortage) + ' 万円';
+    document.getElementById('r-self-kaigo').textContent       = fmt(selfKaigo) + ' 万円';
+    document.getElementById('r-medical').textContent          = fmt(medical) + ' 万円';
+    document.getElementById('r-rogo-total').textContent       = fmt(rogoTotal) + ' 万円';
+    document.getElementById('r-need').textContent             = fmt(rogoTotal) + ' 万円';
+    document.getElementById('r-savings-disp').textContent     = fmt(savings) + ' 万円';
+    document.getElementById('r-retirement-disp').textContent  = fmt(retirement) + ' 万円';
+
+    var wrap = document.getElementById('r-shortage-wrap');
+    if (shortage > 0) {
+      wrap.innerHTML = '<div class="result-shortage"><span class="result-shortage-label">不足額（これから準備が必要な金額）</span><span class="result-shortage-value">' + fmt(shortage) + ' 万円</span></div>';
+    } else if (rogoTotal > 0) {
+      wrap.innerHTML = '<div class="result-ok">✅ 現在の資産で対応できる見込みです</div>';
+    } else {
+      wrap.innerHTML = '';
+    }
+
+    results.rogo = {
+      livingShortage: livingShortage,
+      selfKaigo: selfKaigo,
+      medical: medical,
+      rogoTotal: rogoTotal,
+      savings: savings,
+      retirement: retirement,
+      shortage: shortage
+    };
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString();
+  }
+
+  // 試算結果をコピー
+  function copyResults() {
+    var lines = ['【介護費用・老後資金 試算結果】\n'];
+
+    if (results.kaigo) {
+      lines.push('■ 親の介護費用');
+      lines.push('　月額費用合計: ' + fmt(results.kaigo.monthlyTotal) + ' 万円');
+      lines.push('　一時費用: ' + fmt(results.kaigo.lump) + ' 万円');
+      lines.push('　介護費用 概算合計: ' + fmt(results.kaigo.grandTotal) + ' 万円');
+      if (results.kaigo.parent > 0) {
+        lines.push('　自己負担見込み: ' + fmt(results.kaigo.shortage) + ' 万円');
+      }
+    }
+
+    if (results.rogo) {
+      lines.push('\n■ 自分の老後資金');
+      lines.push('　生活費の不足分: ' + fmt(results.rogo.livingShortage) + ' 万円');
+      lines.push('　自分の介護費用: ' + fmt(results.rogo.selfKaigo) + ' 万円');
+      lines.push('　医療費・その他: ' + fmt(results.rogo.medical) + ' 万円');
+      lines.push('　老後に必要な総額: ' + fmt(results.rogo.rogoTotal) + ' 万円');
+      if (results.rogo.shortage > 0) {
+        lines.push('　不足額: ' + fmt(results.rogo.shortage) + ' 万円');
+      } else if (results.rogo.rogoTotal > 0) {
+        lines.push('　→ 現在の資産で対応できる見込み');
+      }
+    }
+
+    copyToClipboard(lines.join('\n'));
+  }
+
+  // リセット
+  function resetAll() {
+    if (!confirm('入力内容をすべてリセットしますか？')) return;
+    ['monthly','months','lumpsum','parentPay','pension','living','rogoYears','selfKaigo','medical','savings','retirement'].forEach(function(id) {
+      document.getElementById(id).value = '';
+    });
+    results = {};
+    localStorage.removeItem('kaigo_calculator_v1');
+    // 表示リセット
+    ['r-monthly-total','r-lumpsum','r-parent','r-kaigo-total','r-living-shortage','r-self-kaigo','r-medical','r-rogo-total','r-need','r-savings-disp','r-retirement-disp'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = '— 万円';
+    });
+    document.getElementById('r-kaigo-total').textContent = '—';
+    document.getElementById('r-rogo-total').textContent = '—';
+    document.getElementById('r-kaigo-shortage-wrap').style.display = 'none';
+    document.getElementById('r-shortage-wrap').innerHTML = '';
+  }
+
+  // localStorage 保存
+  function save() {
+    var data = {};
+    ['monthly','months','lumpsum','parentPay','pension','living','rogoYears','selfKaigo','medical','savings','retirement'].forEach(function(id) {
+      data[id] = document.getElementById(id).value;
+    });
+    localStorage.setItem('kaigo_calculator_v1', JSON.stringify(data));
+  }
+
+  // localStorage 復元
+  function load() {
+    var saved = JSON.parse(localStorage.getItem('kaigo_calculator_v1') || '{}');
+    Object.keys(saved).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && saved[id] !== '') el.value = saved[id];
+    });
+    calcKaigo();
+    calcRogo();
+  }
+
+  // クリップボードコピー
+  function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(showFeedback).catch(function() { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '-9999px';
+    ta.setAttribute('readonly', '');
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); showFeedback(); }
+    catch(e) { alert('コピーできませんでした。手動でコピーしてください。'); }
+    document.body.removeChild(ta);
+  }
+
+  function showFeedback() {
+    var fb = document.getElementById('copyFeedback');
+    fb.style.display = 'block';
+    setTimeout(function() { fb.style.display = 'none'; }, 2000);
+  }
+
+  load();
+</script>
+</body>
+</html>

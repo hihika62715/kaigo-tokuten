@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>介護準備チェックリスト | 読者特典</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: #fffdf8;
+      color: #333;
+      min-height: 100vh;
+    }
+    .header {
+      background: #4a8c6f;
+      color: #fff;
+      padding: 1.2em 1.5em;
+      text-align: center;
+    }
+    .header h1 { font-size: 1.1em; font-weight: bold; }
+    .header-sub { font-size: 0.8em; opacity: 0.85; margin-top: 0.3em; }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.2em 1em 4em;
+    }
+    .progress-bar-wrap {
+      background: #e0efe8;
+      border-radius: 20px;
+      height: 10px;
+      margin: 1.2em 0 0.4em;
+      overflow: hidden;
+    }
+    .progress-bar {
+      background: #4a8c6f;
+      height: 100%;
+      border-radius: 20px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .progress-text {
+      text-align: right;
+      font-size: 0.82em;
+      color: #4a8c6f;
+      font-weight: bold;
+      margin-bottom: 1em;
+    }
+    .search-wrap {
+      margin: 0.5em 0 1.2em;
+    }
+    .search-input {
+      width: 100%;
+      padding: 0.7em 1em;
+      border: 1.5px solid #d8e8e0;
+      border-radius: 8px;
+      font-size: 0.95em;
+      background: #fff;
+      color: #333;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .search-input:focus {
+      border-color: #4a8c6f;
+    }
+    .category {
+      margin-bottom: 1.5em;
+    }
+    .category-title {
+      background: #4a8c6f;
+      color: #fff;
+      font-size: 0.88em;
+      font-weight: bold;
+      padding: 0.5em 1em;
+      border-radius: 6px 6px 0 0;
+      letter-spacing: 0.05em;
+    }
+    .category-body {
+      border: 1.5px solid #d8e8e0;
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+      overflow: hidden;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8em;
+      padding: 0.9em 1em;
+      border-bottom: 1px solid #eef5f1;
+      background: #fff;
+      cursor: pointer;
+      transition: background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item:active { background: #f0f7f4; }
+    .check-item.checked { background: #f5fbf8; }
+    .check-item.hidden { display: none; }
+    .checkbox {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border: 2px solid #b0d0c0;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.05em;
+      transition: background 0.15s, border-color 0.15s;
+      background: #fff;
+    }
+    .check-item.checked .checkbox {
+      background: #4a8c6f;
+      border-color: #4a8c6f;
+    }
+    .checkbox-icon {
+      color: #fff;
+      font-size: 0.9em;
+      display: none;
+    }
+    .check-item.checked .checkbox-icon { display: block; }
+    .check-label {
+      font-size: 0.92em;
+      line-height: 1.7;
+      color: #333;
+      flex: 1;
+    }
+    .check-item.checked .check-label {
+      color: #888;
+      text-decoration: line-through;
+    }
+    .btn-row {
+      display: flex;
+      gap: 0.5em;
+      margin: 1.5em 0;
+    }
+    .btn {
+      flex: 1;
+      padding: 0.8em 0.3em;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8em;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      min-height: 48px;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+    .btn-green {
+      background: #4a8c6f;
+      color: #fff;
+    }
+    .btn-outline {
+      background: #fff;
+      color: #4a8c6f;
+      border: 1.5px solid #4a8c6f;
+    }
+    .btn-reset {
+      background: #fff;
+      color: #c4785a;
+      border: 1.5px solid #c4785a;
+    }
+    .copy-feedback {
+      display: none;
+      text-align: center;
+      color: #4a8c6f;
+      font-size: 0.85em;
+      font-weight: bold;
+      margin-top: 0.5em;
+      padding: 0.4em;
+    }
+    .notice {
+      background: #fff8f4;
+      border: 1px solid #e8d0c0;
+      border-radius: 8px;
+      padding: 1em 1.2em;
+      margin-top: 2em;
+      font-size: 0.8em;
+      color: #666;
+      line-height: 1.8;
+    }
+    .notice-title { color: #c4785a; font-weight: bold; margin-bottom: 0.3em; }
+    .nav-links {
+      display: flex;
+      gap: 1em;
+      margin-top: 2em;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      color: #4a8c6f;
+      font-size: 0.85em;
+      text-decoration: none;
+      padding: 0.5em 0.8em;
+      border: 1px solid #4a8c6f;
+      border-radius: 6px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-results {
+      text-align: center;
+      color: #aaa;
+      padding: 2em;
+      font-size: 0.9em;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>✅ 介護準備チェックリスト 32項目</h1>
+  <p class="header-sub">チェック状態は自動で保存されます</p>
+</div>
+
+<div class="container">
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-text" id="progressText">0 / 32 完了</div>
+
+  <div class="search-wrap">
+    <input class="search-input" type="search" id="searchInput" placeholder="🔍 キーワードで絞り込む（例：年金、保険）" autocomplete="off">
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-green" onclick="copyChecked()">チェック済みをコピー</button>
+    <button class="btn btn-outline" onclick="copyAll()">全項目をコピー</button>
+    <button class="btn btn-reset" onclick="resetAll()">リセット</button>
+  </div>
+  <div class="copy-feedback" id="copyFeedback">✅ コピーしました！</div>
+
+  <!-- カテゴリ1 -->
+  <div class="category">
+    <div class="category-title">📁 カテゴリ1：親の資産・情報確認（8項目）</div>
+    <div class="category-body">
+      <div class="check-item" onclick="toggle(this)" data-id="c1-1">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">預貯金の銀行名とおおよその金額を把握した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c1-2">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">年金の種類（国民年金・厚生年金）と月額受給額を確認した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c1-3">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">生命保険・医療保険の契約内容と保険証書の保管場所を把握した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c1-4">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">不動産（持ち家の有無・ローン残高）を確認した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c1-5">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">通帳・印鑑・マイナンバーカードの保管場所を知っている</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c1-6">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">かかりつけ医・服薬中の薬・アレルギーの情報を把握している</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c1-7">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">エンディングノートを渡した（または一緒に書き始めた）</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c1-8">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">口座凍結リスクについて親と話し合った</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- カテゴリ2 -->
+  <div class="category">
+    <div class="category-title">💴 カテゴリ2：介護費用の準備（7項目）</div>
+    <div class="category-body">
+      <div class="check-item" onclick="toggle(this)" data-id="c2-1">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">介護費用の概算（月額×期間＋一時費用）を試算した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c2-2">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">親の年金・貯蓄でカバーできる金額を確認した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c2-3">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">自己負担分の準備方法（預金・保険など）を検討した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c2-4">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">介護保険の自己負担割合（原則1割、所得により2〜3割）を理解している</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c2-5">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">住宅改修費の介護保険給付（上限18万円）の制度を知っている</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c2-6">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">高額介護サービス費の払い戻し制度を知っている</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c2-7">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">在宅介護と施設介護のコストを比較・検討した</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- カテゴリ3 -->
+  <div class="category">
+    <div class="category-title">💰 カテゴリ3：老後資金の整備（7項目）</div>
+    <div class="category-body">
+      <div class="check-item" onclick="toggle(this)" data-id="c3-1">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">ねんきん定期便で自分の年金見込み額を確認した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c3-2">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">老後の月々の生活費の目安を設定した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c3-3">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">毎月の年金との不足額を計算した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c3-4">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">新NISA口座を開設した（または開設を検討した）</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c3-5">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">毎月の積立額と投資先（インデックスファンドなど）を決めた</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c3-6">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">iDeCoの活用（節税効果含む）を検討した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c3-7">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">緊急用の普通預金（生活費3〜6ヶ月分）を確保している</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- カテゴリ4 -->
+  <div class="category">
+    <div class="category-title">🏢 カテゴリ4：仕事・職場の制度確認（5項目）</div>
+    <div class="category-body">
+      <div class="check-item" onclick="toggle(this)" data-id="c4-1">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">介護休業制度（通算93日・3回分割可）の内容を確認した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c4-2">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">介護休業給付金（賃金の67%・雇用保険）の申請方法を把握した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c4-3">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">介護休暇（年5日・半日単位OK）の取得条件を確認した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c4-4">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">在宅勤務・時短勤務の可否を会社に確認した</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c4-5">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">勤務先のFP相談・EAP（従業員支援プログラム）を把握している</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- カテゴリ5 -->
+  <div class="category">
+    <div class="category-title">👨‍👩‍👧 カテゴリ5：介護体制・家族連携（5項目）</div>
+    <div class="category-body">
+      <div class="check-item" onclick="toggle(this)" data-id="c5-1">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">兄弟姉妹・配偶者と介護の役割分担を話し合った</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c5-2">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">近くの地域包括支援センターの場所・連絡先を調べた</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c5-3">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">要介護認定の申請手続きをおおまかに理解している</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c5-4">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">ケアマネジャー（介護支援専門員）の役割を理解している</div>
+      </div>
+      <div class="check-item" onclick="toggle(this)" data-id="c5-5">
+        <div class="checkbox"><span class="checkbox-icon">✓</span></div>
+        <div class="check-label">もしもの時の連絡先リスト（かかりつけ医・病院・ケアマネ）を作った</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-results" id="noResults">一致する項目がありませんでした</div>
+
+  <div class="notice">
+    <div class="notice-title">⚠️ データの保存について</div>
+    チェック状態はこのブラウザ（端末）にのみ保存されます。別の端末では引き継ぎできません。ブラウザのキャッシュ削除でデータが消えます。スクリーンショット等で控えてください。
+  </div>
+
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">← トップへ</a>
+    <a class="nav-link" href="calculator.html">試算シートへ →</a>
+  </div>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'kaigo_checklist_v1';
+  const TOTAL = 32;
+
+  // 初期化：localStorageから復元
+  function init() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    document.querySelectorAll('.check-item').forEach(function(item) {
+      const id = item.dataset.id;
+      if (saved[id]) {
+        item.classList.add('checked');
+      }
+    });
+    updateProgress();
+  }
+
+  // チェック切り替え
+  function toggle(el) {
+    el.classList.toggle('checked');
+    save();
+    updateProgress();
+  }
+
+  // localStorageに保存
+  function save() {
+    const data = {};
+    document.querySelectorAll('.check-item').forEach(function(item) {
+      if (item.classList.contains('checked')) {
+        data[item.dataset.id] = true;
+      }
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  // 進捗更新
+  function updateProgress() {
+    const checked = document.querySelectorAll('.check-item.checked').length;
+    const pct = Math.round((checked / TOTAL) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = checked + ' / ' + TOTAL + ' 完了';
+  }
+
+  // チェック済みをコピー
+  function copyChecked() {
+    const lines = [];
+    document.querySelectorAll('.check-item.checked').forEach(function(item) {
+      lines.push('✅ ' + item.querySelector('.check-label').textContent.trim());
+    });
+    if (lines.length === 0) {
+      alert('チェック済みの項目がありません');
+      return;
+    }
+    copyToClipboard(lines.join('\n'));
+  }
+
+  // 全項目をコピー
+  function copyAll() {
+    const lines = ['【50代の介護準備チェックリスト】\n'];
+    document.querySelectorAll('.category').forEach(function(cat) {
+      const title = cat.querySelector('.category-title').textContent.trim();
+      lines.push('\n' + title);
+      cat.querySelectorAll('.check-item').forEach(function(item) {
+        const checked = item.classList.contains('checked') ? '✅' : '□';
+        lines.push(checked + ' ' + item.querySelector('.check-label').textContent.trim());
+      });
+    });
+    copyToClipboard(lines.join('\n'));
+  }
+
+  // リセット
+  function resetAll() {
+    if (!confirm('チェックをすべてリセットしますか？')) return;
+    document.querySelectorAll('.check-item').forEach(function(item) {
+      item.classList.remove('checked');
+    });
+    localStorage.removeItem(STORAGE_KEY);
+    updateProgress();
+  }
+
+  // クリップボードコピー（Clipboard API + fallback）
+  function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function() {
+        showFeedback();
+      }).catch(function() {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '-9999px';
+    ta.setAttribute('readonly', '');
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showFeedback();
+    } catch(e) {
+      alert('コピーできませんでした。テキストを長押しして手動でコピーしてください。');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function showFeedback() {
+    var fb = document.getElementById('copyFeedback');
+    fb.style.display = 'block';
+    setTimeout(function() { fb.style.display = 'none'; }, 2000);
+  }
+
+  // 検索フィルター
+  document.getElementById('searchInput').addEventListener('input', function() {
+    var q = this.value.trim().toLowerCase();
+    var anyVisible = false;
+    document.querySelectorAll('.check-item').forEach(function(item) {
+      var text = item.querySelector('.check-label').textContent.toLowerCase();
+      if (!q || text.includes(q)) {
+        item.classList.remove('hidden');
+        anyVisible = true;
+      } else {
+        item.classList.add('hidden');
+      }
+    });
+    // カテゴリ全体の表示制御
+    document.querySelectorAll('.category').forEach(function(cat) {
+      var visibleItems = cat.querySelectorAll('.check-item:not(.hidden)').length;
+      cat.style.display = visibleItems > 0 ? '' : 'none';
+    });
+    document.getElementById('noResults').style.display = anyVisible ? 'none' : 'block';
+  });
+
+  init();
+</script>
+</body>
+</html>
